@@ -1,7 +1,7 @@
 From 1c89537e4a8f57222aa449cabe4dc70bd2399375 Mon Sep 17 00:00:00 2001
 From: Georgios Sokianos <walkero@gmail.com>
 Date: Wed, 14 Oct 2026 19:45:05 +0000
-Subject: [PATCH 2/2] clib4 support fixes
+Subject: [PATCH 2/3] clib4 support fixes
 
 ---
  gcc/config/rs6000/t-amigaos    | 6 +++---

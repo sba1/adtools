@@ -1,0 +1,48 @@
+From aa23bf14deb9170f3c69560e194445535bc46ffd Mon Sep 17 00:00:00 2001
+From: Georgios Sokianos <walkero@gmail.com>
+Date: Sat, 26 Dec 2026 21:43:43 +0000
+Subject: [PATCH 3/3] Fix the libcall double release in adtools GCC's
+ cp/typeck.cc
+
+---
+ gcc/cp/typeck.cc | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/gcc/cp/typeck.cc b/gcc/cp/typeck.cc
+index 4464a1a453224cac019cc699f70cde151e60eab2..bbe13e93d4024eb2fe32062e6c0c08a592ca44ce 100644
+--- a/gcc/cp/typeck.cc
++++ b/gcc/cp/typeck.cc
+@@ -4556,12 +4556,13 @@ cp_build_function_call_vec (tree function, vec<tree, va_gc> **params,
+   int is_method;
+   tree original = function;
+   int nargs;
+   tree *argarray;
+   tree parm_types;
+   vec<tree, va_gc> *allocated = NULL;
++  vec<tree, va_gc> *self_params = NULL;
+   tree ret;
+ 
+   /* For Objective-C, convert any calls via a cast to OBJC_TYPE_REF
+      expressions, like those used for ObjC messenger dispatches.  */
+   if (params != NULL && !vec_safe_is_empty (*params))
+     function = objc_rewrite_function_call (function, (**params)[0]);
+@@ -4612,14 +4613,14 @@ cp_build_function_call_vec (tree function, vec<tree, va_gc> **params,
+ 	  vec<tree, va_gc> *new_params = vec_safe_copy (*params);
+ 	  vec_safe_insert (new_params, 0,
+ 			   build1 (ADDR_EXPR,
+ 				   build_pointer_type (TREE_TYPE
+ 						       (TREE_OPERAND (original, 0))),
+ 				   TREE_OPERAND (original, 0)));
+-	  allocated = new_params;
+-	  *params = allocated;
++	  self_params = new_params;
++	  params = &self_params;
+ 	}
+     }
+ 
+   if (TYPE_PTRMEMFUNC_P (fntype))
+     {
+       if (complain & tf_error)
+-- 
+2.53.0
+
